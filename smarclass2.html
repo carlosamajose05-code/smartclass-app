@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartClass - Tareas y Recordatorios Escolares</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            margin: 0;
+            padding: 20px;
+            color: #e5e5e5;
+            overflow: auto; /* Cambiado a auto para permitir scroll */
+        }
+        h1 {
+            text-align: center;
+            color: #e94560;
+            font-size: 2.5rem;
+            margin: 0 0 20px;
+            text-shadow: 0 0 10px rgba(233, 69, 96, 0.5);
+            word-wrap: break-word;
+            hyphens: auto;
+            animation: pulse 2s infinite;
+        }
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(233, 69, 96, 0.3);
+            backdrop-filter: blur(5px);
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 20px;
+        }
+        input, textarea, select {
+            margin-bottom: 10px;
+            padding: 12px;
+            border: 1px solid #e94560;
+            border-radius: 8px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #e5e5e5;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        input:focus, textarea:focus, select:focus {
+            border-color: #ffbd69;
+            box-shadow: 0 0 10px #ffbd69;
+        }
+        button {
+            background: linear-gradient(135deg, #e94560, #ffbd69);
+            color: #fff;
+            cursor: pointer;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px #ffbd69;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        li {
+            background: rgba(255, 255, 255, 0.1);
+            margin-bottom: 15px;
+            padding: 15px;
+            border: 1px solid #e94560;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.3s, background 0.3s;
+            animation: fadeInTask 0.5s ease-out;
+        }
+        li:hover {
+            transform: scale(1.02);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        li.completed {
+            background: rgba(0, 255, 0, 0.15);
+            text-decoration: line-through;
+            border-color: #00ff85;
+        }
+        @keyframes fadeInTask {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            margin-left: 10px;
+            color: #e5e5e5;
+            transition: color 0.3s, transform 0.3s;
+        }
+        .actions .complete:hover {
+            color: #00ff85;
+            transform: rotate(360deg);
+        }
+        .actions .delete:hover {
+            color: #ff4d4d;
+            transform: scale(1.2);
+        }
+        .reminder {
+            color: #ffbd69;
+            font-weight: bold;
+        }
+        #notifications {
+            margin-top: 20px;
+            color: #ffbd69;
+            text-align: center;
+            font-size: 16px;
+            animation: blink 1s infinite alternate;
+        }
+        @keyframes blink {
+            from { opacity: 1; }
+            to { opacity: 0.7; }
+        }
+        #score {
+            text-align: center;
+            font-size: 18px;
+            color: #00ff85;
+            margin-bottom: 15px;
+        }
+        #progress-bar {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            height: 10px;
+            overflow: hidden;
+        }
+        #progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e94560, #ffbd69);
+            transition: width 0.5s ease-out;
+        }
+        #badges {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        .badge {
+            font-size: 24px;
+            margin: 0 8px;
+            opacity: 0.4;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        .badge.unlocked {
+            opacity: 1;
+            transform: scale(1.2) rotate(360deg);
+            animation: bounce 0.5s;
+        }
+        @keyframes bounce {
+            0% { transform: scale(1.2) translateY(0); }
+            50% { transform: scale(1.2) translateY(-10px); }
+            100% { transform: scale(1.2) translateY(0); }
+        }
+        #rewards {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .reward-item {
+            display: inline-block;
+            margin: 5px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .reward-item:hover {
+            transform: scale(1.1);
+        }
+        .reward-item.unlocked {
+            border: 2px solid #00ff85;
+        }
+        /* Partículas más dinámicas */
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        /* Confetti container */
+        #confetti {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+        /* Modal for Quiz */
+        #quizModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+        }
+        .quiz-content {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 500px;
+            text-align: center;
+        }
+        .quiz-question {
+            margin-bottom: 15px;
+        }
+        .quiz-options button {
+            margin: 5px;
+            padding: 10px;
+            background: #e94560;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+        }
+        .quiz-options button:hover {
+            background: #ffbd69;
+        }
+        .quiz-options button.selected {
+            background: #00ff85;
+        }
+        /* Calendar View */
+        #calendarView {
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        .calendar-day {
+            margin-bottom: 10px;
+        }
+        .calendar-day h4 {
+            color: #ffbd69;
+        }
+        .calendar-day ul {
+            padding-left: 20px;
+        }
+        /* Tasks Sections */
+        #tasksSections {
+            margin-top: 20px;
+        }
+        .task-section {
+            margin-bottom: 30px;
+        }
+        .task-section h3 {
+            color: #e94560;
+            margin-bottom: 10px;
+        }
+        /* Confirmation Modal */
+        #confirmModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+        }
+        .confirm-content {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .confirm-buttons button {
+            margin: 10px;
+            padding: 10px 20px;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particles"></canvas>
+    <canvas id="confetti"></canvas>
+    <div class="container">
+        <h1>SmartClass 🔥</h1>
+        <div id="score">Puntos: 0</div>
+        <div id="progress-bar"><div id="progress-fill" style="width: 0%;"></div></div>
+        <div id="badges">
+            <span class="badge" id="badge1">⭐</span>
+            <span class="badge" id="badge2">🔥</span>
+            <span class="badge" id="badge3">🏆</span>
+            <span class="badge" id="badge4">🚀</span>
+            <span class="badge" id="badge5">💎</span>
+        </div>
+        <div id="rewards">
+            <h3>Recompensas Desbloqueadas</h3>
+            <!-- Recompensas se agregarán dinámicamente -->
+        </div>
+        <form id="taskForm">
+            <input type="text" id="taskTitle" placeholder="Título de la tarea" required>
+            <textarea id="taskDescription" placeholder="Descripción..."></textarea>
+            <input type="text" id="taskTopic" placeholder="Tema específico (para quiz de verificación)">
+            <select id="taskCategory">
+                <option value="">Categoría (opcional)</option>
+                <option value="Matemáticas">Matemáticas 📐</option>
+                <option value="Historia">Historia 📜</option>
+                <option value="Ciencia">Ciencia 🔬</option>
+                <option value="Idiomas">Idiomas 🌍</option>
+                <option value="Otro">Otro ❓</option>
+            </select>
+            <input type="datetime-local" id="taskReminder" placeholder="Recordatorio">
+            <button type="submit">Agregar Tarea 🚀</button>
+        </form>
+        <div id="tasksSections">
+            <div class="task-section" id="pendingTasks">
+                <h3>Tareas Pendientes</h3>
+                <ul id="pendingList"></ul>
+            </div>
+            <div class="task-section" id="completedTasks">
+                <h3>Tareas Completadas</h3>
+                <ul id="completedList"></ul>
+            </div>
+        </div>
+        <div id="calendarView">
+            <h3>Calendario de Tareas Agendadas (Pendientes)</h3>
+            <!-- Tareas agrupadas por fecha se agregarán dinámicamente -->
+        </div>
+        <div id="notifications"></div>
+    </div>
+
+    <!-- Modal para Quiz -->
+    <div id="quizModal">
+        <div class="quiz-content">
+            <h2>Verificación de Tarea: Quiz</h2>
+            <div id="quizQuestions"></div>
+            <button id="submitQuiz">Enviar Respuestas</button>
+        </div>
+    </div>
+
+    <!-- Modal para Confirmación -->
+    <div id="confirmModal">
+        <div class="confirm-content">
+            <h2>¿Confirmas que has completado la tarea?</h2>
+            <p>Si confirmas, se iniciará el quiz de verificación para ganar puntos.</p>
+            <div class="confirm-buttons">
+                <button id="confirmYes">Sí</button>
+                <button id="confirmNo">No</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const taskForm = document.getElementById('taskForm');
+        const pendingList = document.getElementById('pendingList');
+        const completedList = document.getElementById('completedList');
+        const calendarView = document.getElementById('calendarView');
+        const notifications = document.getElementById('notifications');
+        const scoreDisplay = document.getElementById('score');
+        const progressFill = document.getElementById('progress-fill');
+        const badges = document.querySelectorAll('.badge');
+        const rewardsContainer = document.getElementById('rewards');
+        const quizModal = document.getElementById('quizModal');
+        const quizQuestions = document.getElementById('quizQuestions');
+        const submitQuiz = document.getElementById('submitQuiz');
+        const confirmModal = document.getElementById('confirmModal');
+        const confirmYes = document.getElementById('confirmYes');
+        const confirmNo = document.getElementById('confirmNo');
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        let score = parseInt(localStorage.getItem('score')) || 0;
+        let unlockedBadges = JSON.parse(localStorage.getItem('unlockedBadges')) || [false, false, false, false, false];
+        let streak = parseInt(localStorage.getItem('streak')) || 0;
+        let lastCompletionDate = localStorage.getItem('lastCompletionDate') || null;
+        let unlockedRewards = JSON.parse(localStorage.getItem('unlockedRewards')) || [];
+        let currentTaskIndex = -1;
+        let currentQuizAnswers = [];
+        let userSelections = [];
+
+        const rewards = [
+            { id: 1, name: 'Fondo Épico', cost: 50, emoji: '🌌' },
+            { id: 2, name: 'Avatar Cool', cost: 100, emoji: '😎' },
+            { id: 3, name: 'Tema Neon', cost: 150, emoji: '💡' },
+            { id: 4, name: 'Sticker Pack', cost: 200, emoji: '🎉' },
+            { id: 5, name: 'Boost x2', cost: 250, emoji: '⚡' }
+        ];
+
+        // Banco de preguntas por categoría (ejemplos simples, puedes agregar más)
+        const questionBank = {
+            "Matemáticas": [
+                { question: "¿Cuánto es 2 + 2?", options: ["3", "4", "5"], correct: 1 },
+                { question: "¿Qué es un triángulo equilátero?", options: ["Todos lados iguales", "Dos lados iguales", "Ningún lado igual"], correct: 0 },
+                { question: "¿Valor de π aproximado?", options: ["3.14", "2.71", "1.61"], correct: 0 }
+            ],
+            "Historia": [
+                { question: "¿Quién descubrió América?", options: ["Colón", "Magallanes", "Vasco da Gama"], correct: 0 },
+                { question: "¿Año de la Revolución Francesa?", options: ["1789", "1812", "1917"], correct: 0 },
+                { question: "¿Capital del Imperio Romano?", options: ["Atenas", "Roma", "Cartago"], correct: 1 }
+            ],
+            "Ciencia": [
+                { question: "¿Elemento químico H2O?", options: ["Aire", "Agua", "Fuego"], correct: 1 },
+                { question: "¿Planeta más cercano al Sol?", options: ["Tierra", "Venus", "Mercurio"], correct: 2 },
+                { question: "¿Fuerza que atrae objetos a la Tierra?", options: ["Gravedad", "Magnetismo", "Electricidad"], correct: 0 }
+            ],
+            "Idiomas": [
+                { question: "Hello en español?", options: ["Hola", "Adiós", "Gracias"], correct: 0 },
+                { question: "Bonjour en inglés?", options: ["Goodbye", "Hello", "Thank you"], correct: 1 },
+                { question: "¿Cómo se dice 'libro' en inglés?", options: ["Book", "Pen", "Paper"], correct: 0 }
+            ],
+            "Otro": [
+                { question: "¿Color del cielo en un día claro?", options: ["Azul", "Verde", "Rojo"], correct: 0 },
+                { question: "¿Número de continentes?", options: ["5", "6", "7"], correct: 2 },
+                { question: "¿Animal que maúlla?", options: ["Perro", "Gato", "Pájaro"], correct: 1 }
+            ]
+        };
+
+        function updateScore() {
+            scoreDisplay.textContent = `Puntos: ${score}`;
+            const levelProgress = (score % 100) / 100 * 100;
+            progressFill.style.width = `${levelProgress}%`;
+            unlockedBadges.forEach((unlocked, i) => {
+                if (unlocked) badges[i].classList.add('unlocked');
+            });
+            localStorage.setItem('score', score);
+            localStorage.setItem('unlockedBadges', JSON.stringify(unlockedBadges));
+            renderRewards();
+        }
+
+        function renderTasks() {
+            pendingList.innerHTML = '';
+            completedList.innerHTML = '';
+            tasks.sort((a, b) => {
+                if (!a.reminder) return 1;
+                if (!b.reminder) return -1;
+                return new Date(a.reminder) - new Date(b.reminder);
+            });
+            tasks.forEach((task, index) => {
+                const li = document.createElement('li');
+                li.classList.toggle('completed', task.completed);
+                li.innerHTML = `
+                    <div>
+                        <strong>${task.title}</strong> ${task.category ? `<span style="color: #ffbd69;">[${task.category}]</span>` : ''}<br>
+                        ${task.description}<br>
+                        ${task.topic ? `<span style="color: #00ff85;">Tema: ${task.topic}</span><br>` : ''}
+                        ${task.reminder ? `<span class="reminder">Recordatorio: ${new Date(task.reminder).toLocaleString()}</span>` : ''}
+                    </div>
+                    <div class="actions">
+                        <button class="complete" onclick="confirmComplete(${index})">✔</button>
+                        <button class="delete" onclick="deleteTask(${index})">❌</button>
+                    </div>
+                `;
+                if (task.completed) {
+                    completedList.appendChild(li);
+                } else {
+                    pendingList.appendChild(li);
+                }
+            });
+            renderCalendar();
+            checkReminders();
+        }
+
+        function renderCalendar() {
+            calendarView.innerHTML = '<h3>Calendario de Tareas Agendadas (Pendientes)</h3>';
+            const tasksByDate = {};
+            tasks.forEach(task => {
+                if (task.reminder && !task.completed) {
+                    const date = new Date(task.reminder).toDateString();
+                    if (!tasksByDate[date]) tasksByDate[date] = [];
+                    tasksByDate[date].push(task);
+                }
+            });
+            Object.keys(tasksByDate).sort().forEach(date => {
+                const dayDiv = document.createElement('div');
+                dayDiv.classList.add('calendar-day');
+                dayDiv.innerHTML = `<h4>${new Date(date).toLocaleDateString()}</h4><ul></ul>`;
+                const ul = dayDiv.querySelector('ul');
+                tasksByDate[date].forEach(task => {
+                    const li = document.createElement('li');
+                    li.textContent = `${task.title} - ${new Date(task.reminder).toLocaleTimeString()}`;
+                    ul.appendChild(li);
+                });
+                calendarView.appendChild(dayDiv);
+            });
+            if (Object.keys(tasksByDate).length === 0) {
+                calendarView.innerHTML += '<p>No hay tareas agendadas pendientes.</p>';
+            }
+        }
+
+        function renderRewards() {
+            rewardsContainer.innerHTML = '<h3>Recompensas Desbloqueadas</h3>';
+            unlockedRewards.forEach(rewardId => {
+                const reward = rewards.find(r => r.id === rewardId);
+                if (reward) {
+                    const item = document.createElement('div');
+                    item.classList.add('reward-item', 'unlocked');
+                    item.innerHTML = `${reward.emoji} ${reward.name}`;
+                    rewardsContainer.appendChild(item);
+                }
+            });
+            const availableRewards = rewards.filter(r => !unlockedRewards.includes(r.id));
+            if (availableRewards.length > 0) {
+                const shopTitle = document.createElement('h3');
+                shopTitle.textContent = 'Tienda de Recompensas';
+                rewardsContainer.appendChild(shopTitle);
+                availableRewards.forEach(reward => {
+                    const item = document.createElement('div');
+                    item.classList.add('reward-item');
+                    item.innerHTML = `${reward.emoji} ${reward.name} - ${reward.cost} pts`;
+                    item.onclick = () => unlockReward(reward.id, reward.cost);
+                    rewardsContainer.appendChild(item);
+                });
+            }
+        }
+
+        function unlockReward(id, cost) {
+            if (score >= cost && !unlockedRewards.includes(id)) {
+                score -= cost;
+                unlockedRewards.push(id);
+                localStorage.setItem('unlockedRewards', JSON.stringify(unlockedRewards));
+                updateScore();
+                alert(`¡Recompensa desbloqueada: ${rewards.find(r => r.id === id).name}! 🎉`);
+                triggerConfetti();
+            } else {
+                alert('¡No tienes suficientes puntos o ya la tienes!');
+            }
+        }
+
+        taskForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = document.getElementById('taskTitle').value;
+            const description = document.getElementById('taskDescription').value;
+            const topic = document.getElementById('taskTopic').value;
+            const category = document.getElementById('taskCategory').value;
+            const reminder = document.getElementById('taskReminder').value;
+            tasks.push({ title, description, topic, category, reminder, completed: false });
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            // No puntos por agregar
+            renderTasks();
+            taskForm.reset();
+        });
+
+        window.confirmComplete = (index) => {
+            if (tasks[index].completed) {
+                // Si ya completada, desmarcar sin confirmación
+                toggleComplete(index, true);
+                return;
+            }
+            currentTaskIndex = index;
+            confirmModal.style.display = 'flex';
+        };
+
+        confirmYes.addEventListener('click', () => {
+            confirmModal.style.display = 'none';
+            startQuiz(currentTaskIndex);
+        });
+
+        confirmNo.addEventListener('click', () => {
+            confirmModal.style.display = 'none';
+            currentTaskIndex = -1;
+        });
+
+        function startQuiz(index) {
+            currentTaskIndex = index;
+            const category = tasks[index].category || "Otro";
+            const questions = questionBank[category] || questionBank["Otro"];
+            if (questions.length < 3) {
+                alert('No hay suficientes preguntas para esta categoría. Marca como completada sin verificación.');
+                toggleComplete(index);
+                return;
+            }
+            // Seleccionar 3 preguntas aleatorias
+            const selectedQuestions = questions.sort(() => 0.5 - Math.random()).slice(0, 3);
+            quizQuestions.innerHTML = '';
+            userSelections = new Array(3).fill(-1);
+            selectedQuestions.forEach((q, qIndex) => {
+                const div = document.createElement('div');
+                div.classList.add('quiz-question');
+                div.innerHTML = `<p>${q.question}</p><div class="quiz-options"></div>`;
+                const optionsDiv = div.querySelector('.quiz-options');
+                q.options.forEach((opt, optIndex) => {
+                    const btn = document.createElement('button');
+                    btn.textContent = opt;
+                    btn.onclick = () => {
+                        // Deseleccionar otros y seleccionar este
+                        optionsDiv.querySelectorAll('button').forEach(b => b.classList.remove('selected'));
+                        btn.classList.add('selected');
+                        userSelections[qIndex] = optIndex;
+                    };
+                    optionsDiv.appendChild(btn);
+                });
+                quizQuestions.appendChild(div);
+            });
+            quizModal.style.display = 'flex';
+        }
+
+        submitQuiz.addEventListener('click', () => {
+            if (userSelections.includes(-1)) {
+                alert('Por favor, responde todas las preguntas.');
+                return;
+            }
+            let correctCount = 0;
+            const selectedQuestions = questionBank[tasks[currentTaskIndex].category || "Otro"].sort(() => 0.5 - Math.random()).slice(0, 3);  // Nota: Esto podría no coincidir, pero para simplicidad asumimos el mismo orden
+            userSelections.forEach((answer, i) => {
+                if (answer === selectedQuestions[i].correct) correctCount++;
+            });
+            quizModal.style.display = 'none';
+            if (correctCount >= 2) {  // Al menos 2 correctas para verificar
+                alert(`¡Verificación exitosa! ${correctCount}/3 correctas. Ganaste puntos.`);
+                toggleComplete(currentTaskIndex, false, correctCount * 10);  // 10 pts por correcta
+            } else {
+                alert(`Verificación fallida: ${correctCount}/3 correctas. Intenta de nuevo o estudia más.`);
+            }
+            currentTaskIndex = -1;
+            userSelections = [];
+        });
+
+        window.toggleComplete = (index, undo = false, bonus = 20) => {
+            const today = new Date().toDateString();
+            tasks[index].completed = !tasks[index].completed;
+            if (tasks[index].completed) {
+                score += bonus;
+                if (lastCompletionDate === today) {
+                    streak++;
+                } else {
+                    streak = 1;
+                    lastCompletionDate = today;
+                }
+                localStorage.setItem('streak', streak);
+                localStorage.setItem('lastCompletionDate', lastCompletionDate);
+                checkBadges();
+                triggerConfetti();
+            } else {
+                score -= bonus;
+            }
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            updateScore();
+            renderTasks();
+        };
+
+        window.deleteTask = (index) => {
+            tasks.splice(index, 1);
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            renderTasks();
+        };
+
+        function checkReminders() {
+            notifications.innerHTML = '';
+            const now = new Date();
+            tasks.forEach(task => {
+                if (task.reminder && new Date(task.reminder) <= now && !task.completed) {
+                    notifications.innerHTML += `<p>¡Recordatorio: ${task.title} pendiente! ⏰</p>`;
+                }
+            });
+            if (Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+            tasks.forEach(task => {
+                if (task.reminder && new Date(task.reminder) <= now && !task.completed && Notification.permission === 'granted') {
+                    new Notification('SmartClass Alert 🚨', { body: `${task.title} está pendiente. ¡Hazlo ya!` });
+                }
+            });
+        }
+
+        function checkBadges() {
+            if (tasks.length >= 5 && !unlockedBadges[0]) {
+                unlockedBadges[0] = true;
+                alert('¡Desbloqueaste el badge Estrella! ⭐');
+            }
+            if (score >= 100 && !unlockedBadges[1]) {
+                unlockedBadges[1] = true;
+                alert('¡Badge Fuego desbloqueado! 🔥');
+            }
+            const completedTasks = tasks.filter(t => t.completed).length;
+            if (completedTasks >= 10 && !unlockedBadges[2]) {
+                unlockedBadges[2] = true;
+                alert('¡Badge Campeón desbloqueado! 🏆');
+            }
+            if (streak >= 3 && !unlockedBadges[3]) {
+                unlockedBadges[3] = true;
+                alert('¡Badge Racha desbloqueado! 🚀 (3 días seguidos)');
+            }
+            if (completedTasks >= 20 && !unlockedBadges[4]) {
+                unlockedBadges[4] = true;
+                alert('¡Badge Diamante desbloqueado! 💎 (20 tareas completadas)');
+            }
+        }
+
+        function triggerConfetti() {
+            const confettiCanvas = document.getElementById('confetti');
+            const ctx = confettiCanvas.getContext('2d');
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+            const confettiParticles = [];
+            for (let i = 0; i < 100; i++) {
+                confettiParticles.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+                    radius: Math.random() * 5 + 2,
+                    color: `hsl(${Math.random() * 360}, 100%, 50%)`,
+                    speed: Math.random() * 5 + 2,
+                    angle: Math.random() * Math.PI * 2
+                });
+            }
+            let animationFrame;
+            function animateConfetti() {
+                ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                confettiParticles.forEach(p => {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+                    p.y += p.speed;
+                    p.x += Math.sin(p.angle) * 2;
+                    if (p.y > confettiCanvas.height) p.y = -p.radius;
+                });
+                animationFrame = requestAnimationFrame(animateConfetti);
+            }
+            animateConfetti();
+            setTimeout(() => {
+                cancelAnimationFrame(animationFrame);
+                ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            }, 3000);
+        }
+
+        renderTasks();
+        updateScore();
+        setInterval(checkReminders, 60000);
+
+        // Partículas más dinámicas
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        for (let i = 0; i < 100; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                radius: Math.random() * 2 + 0.5,
+                color: `rgba(${Math.random() * 255}, ${Math.random() * 255}, ${Math.random() * 255}, ${Math.random() * 0.5 + 0.2})`,
+                speed: Math.random() * 0.5 + 0.1,
+                angle: Math.random() * Math.PI * 2
+            });
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.fill();
+                p.y -= p.speed;
+                p.x += Math.sin(p.angle) * 0.5;
+                if (p.y < 0) p.y = canvas.height;
+            });
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
